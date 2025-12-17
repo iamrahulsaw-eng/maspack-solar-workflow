@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maspack Solar Project Workflow - Kehansri Solar Company</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .company {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn-export {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-clear {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-stats {
+            background: #3498db;
+            color: white;
+        }
+        
+        .phase {
+            margin-bottom: 40px;
+            border-left: 5px solid #3498db;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .phase::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 0;
+            width: 15px;
+            height: 15px;
+            background: #3498db;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #3498db;
+        }
+        
+        .phase-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .phase-progress {
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #95a5a6;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .step:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .step.completed {
+            border-left-color: #27ae60;
+            background: #e8f8f5;
+        }
+        
+        .step.pending {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .step.in-progress {
+            border-left-color: #f39c12;
+            background: #fef5e7;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 20px;
+        }
+        
+        .step-left {
+            flex: 1;
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 0.9em;
+        }
+        
+        .step-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .step-details {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+        
+        .owner {
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .duration {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .step-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 200px;
+        }
+        
+        .status-selector {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .status-btn {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .status-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .status-btn.active-completed {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+        
+        .status-btn.active-pending {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+        
+        .status-btn.active-progress {
+            background: #f39c12;
+            color: white;
+            border-color: #f39c12;
+        }
+        
+        .note-section {
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .note-section.show {
+            display: block;
+        }
+        
+        .note-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .note-display {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .note-label {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+        
+        .summary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .summary h2 {
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .components {
+            margin-top: 10px;
+            padding-left: 20px;
+            color: #555;
+            font-size: 0.9em;
+        }
+        
+        .components li {
+            margin-bottom: 5px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .modal-close {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+        
+        .modal-close:hover {
+            color: #e74c3c;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .step-header {
+                flex-direction: column;
+            }
+            
+            .step-actions {
+                width: 100%;
+            }
+            
+            .status-selector {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌞 Maspack Solar Project Workflow</h1>
+            <div class="company">Kehansri Solar Company</div>
+            
+            <div class="controls">
+                <button class="btn btn-stats" onclick="showStats()">📊 View Statistics</button>
+                <button class="btn btn-export" onclick="exportData()">💾 Export Progress</button>
+                <button class="btn btn-clear" onclick="clearAll()">🔄 Reset All</button>
+            </div>
+        </div>
+        
+        <div id="workflow-container">
+            <!-- Workflow will be generated here -->
+        </div>
+        
+        <div class="summary" id="summary">
+            <h2>📊 Project Summary</h2>
+            <div class="summary-stats">
+                <div class="stat">
+                    <div class="stat-number" id="total-steps">50</div>
+                    <div class="stat-label">Total Steps</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="completed-steps">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="pending-steps">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="progress-steps">0</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="completion-rate">0%</div>
+                    <div class="stat-label">Completion Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Statistics -->
+    <div id="statsModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div class="modal-header">Detailed Project Statistics</div>
+            <div id="stats-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const workflowData = [
+            {
+                phase: "PHASE 1: Customer Onboarding & Documentation (5 days)",
+                steps: [
+                    {id: 1, title: "Create Customer in Salesforce", owner: "Sampath", duration: "2 days", defaultStatus: "completed"},
+                    {id: 2, title: "Create Customer in Solar Ladder", owner: "Sampath", duration: "1 day", defaultStatus: "completed"},
+                    {id: 3, title: "Collection of All Documents", owner: "Sampath", duration: "1 day", defaultStatus: "completed"}
+                ]
+            },
+            {
+                phase: "PHASE 2: Approvals & Site Assessment (19 days)",
+                steps: [
+                    {id: 4, title: "Apply for Government Feasibility", owner: "Bhanu", duration: "3 days"},
+                    {id: 5, title: "Load Increase", owner: "Customer", duration: "10 days", defaultStatus: "completed"},
+                    {id: 6, title: "Technical Site Survey - Assign PM", owner: "Project Manager", duration: "1 day"},
+                    {id: 7, title: "Geotechnical (Soil) Testing", owner: "Sampath", duration: "5 days", defaultStatus: "completed"}
+                ]
+            },
+            {
+                phase: "PHASE 3: Design & Approval (13 days)",
+                steps: [
+                    {id: 8, title: "Preparation of Design (Tata Solar)", owner: "Kiran", duration: "1 day", defaultStatus: "completed"},
+                    {id: 9, title: "Preparation of 3D Design", owner: "Kiran", duration: "2 days"},
+                    {id: 10, title: "Internal Approval of 3D Design", owner: "Kiran", duration: "2 days"},
+                    {id: 11, title: "Customer Approval of FINAL 3D Design", owner: "Sampath", duration: "3 days"}
+                ]
+            },
+            {
+                phase: "PHASE 4: Bill of Materials & Procurement (13 days)",
+                steps: [
+                    {id: 12, title: "Prepare Bill of Material (BOM)", owner: "Kiran", duration: "1 day"},
+                    {id: 13, title: "Internal BOM Approval", owner: "Tarun Dixit", duration: "2 days"},
+                    {id: 14, title: "Final BOM Approval", owner: "Tarun Dixit", duration: "1 day"},
+                    {id: 15, title: "Preparation of BOS List", owner: "Kiran", duration: "1 day"},
+                    {id: 16, title: "Collect Dealers Details for Purchase", owner: "Ravi K", duration: "4 days"}
+                ]
+            },
+            {
+                phase: "PHASE 5: Material Ordering (3-4 days)",
+                steps: [
+                    {id: 17, title: "Order PO (Purchase Order) to TATA", owner: "Tarun Dixit"},
+                    {id: 18, title: "Order for the Panels", owner: "Tarun Dixit"},
+                    {id: 19, title: "Order for the Invertor", owner: "Ravi K"},
+                    {id: 20, title: "Order Balance of System (ACDB, DCDB, DG, etc.)", owner: "Ravi K", duration: "3 days"},
+                    {id: 21, title: "Order Advanced Machines", owner: "Ravi K", duration: "3 days"}
+                ]
+            },
+            {
+                phase: "PHASE 6: Material Verification & Planning (4 days)",
+                steps: [
+                    {id: 22, title: "Cross Check Material Received", owner: "Kiran / Ravi K", duration: "1 day"},
+                    {id: 23, title: "Preparation of Checklist of BOM and BOS", owner: "Kiran", duration: "1 day"},
+                    {id: 24, title: "Preparation of Project Installation Planning Schedule", owner: "Kiran", duration: "2 days"}
+                ]
+            },
+            {
+                phase: "PHASE 7: Logistics & Resource Arrangement (30 days - Parallel)",
+                steps: [
+                    {id: 25, title: "10 Labour/Workers - Stay and Food Arrangements", owner: "Sampath", duration: "25 days"},
+                    {id: 26, title: "2 Project Managers - Stay and Food Arrangements", owner: "Sampath", duration: "25 days"},
+                    {id: 27, title: "1 Welder + Stay Arrangement", owner: "Kiran", duration: "25 days"},
+                    {id: 28, title: "Concrete (Civil Work) - Hiring Local Person", owner: "Customer", duration: "5 days"},
+                    {id: 29, title: "Safety Kit (Jacket, Helmet, Gloves, Shoes)", owner: "Ravi K"},
+                    {id: 30, title: "First Aid Box", owner: "Ravi K"},
+                    {id: 31, title: "Ready Mix Vehicle", owner: "Sampath", duration: "5 days"},
+                    {id: 32, title: "Panel Unloading Vehicle (Fork Lift)", owner: "Sampath", duration: "2 days"},
+                    {id: 33, title: "Material Storage Room", owner: "Sampath", duration: "30 days"},
+                    {id: 34, title: "Two Wheeler for Emergency", owner: "Sampath", duration: "30 days"}
+                ]
+            },
+            {
+                phase: "PHASE 8: Pre-Installation Approval (5 days)",
+                steps: [
+                    {id: 35, title: "Review and Get Approval from Manager", owner: "Munish", duration: "2 days"},
+                    {id: 36, title: "Finalize Installation Date", owner: "Tarun Dixit", duration: "1 day"},
+                    {id: 37, title: "Send Customer Template (Requirements)", owner: "Operations", duration: "1 day"},
+                    {id: 38, title: "Dispatch Material & Inform Customer", owner: "Kiran / Ravi K", duration: "1 day"},
+                    {id: 39, title: "Recheck All Resources Available at Site", owner: "Kiran", duration: "1 day"}
+                ]
+            },
+            {
+                phase: "PHASE 9: Installation (30 days)",
+                steps: [
+                    {id: 40, title: "Installation Start", owner: "Kiran"},
+                    {id: 41, title: "Total Installation Process", owner: "Kiran", duration: "30 days"},
+                    {id: 42, title: "Ground Leveling", owner: "Kiran"},
+                    {id: 43, title: "Digging for the Legs", owner: "Kiran"},
+                    {id: 44, title: "Pre-Power Tests", owner: "Kiran"},
+                    {id: 45, title: "Grid Connection", owner: "Kiran"},
+                    {id: 46, title: "Final Inspection", owner: "Kiran"}
+                ]
+            },
+            {
+                phase: "PHASE 10: Post-Installation & Documentation (19 days)",
+                steps: [
+                    {id: 47, title: "Provide Agreement Copy for Customer Signatures", owner: "Operations", duration: "2 days"},
+                    {id: 48, title: "Prepare Net Meter Documents", owner: "Operations", duration: "2 days"},
+                    {id: 49, title: "Net Metering", owner: "Kiran", duration: "15 days"},
+                    {id: 50, title: "Fencing (if required)", owner: "TBD"}
+                ]
+            }
+        ];
+
+        // Load saved data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('maspackWorkflow');
+            return saved ? JSON.parse(saved) : {};
+        }
+
+        // Save data to localStorage
+        function saveData(data) {
+            localStorage.setItem('maspackWorkflow', JSON.stringify(data));
+        }
+
+        // Initialize workflow
+        function initWorkflow() {
+            const container = document.getElementById('workflow-container');
+            const savedData = loadData();
+            
+            workflowData.forEach((phase, phaseIndex) => {
+                const phaseDiv = document.createElement('div');
+                phaseDiv.className = 'phase';
+                
+                const phaseHeader = document.createElement('div');
+                phaseHeader.className = 'phase-header';
+                phaseHeader.innerHTML = `
+                    <span>${phase.phase}</span>
+                    <span class="phase-progress" id="phase-progress-${phaseIndex}">0/${phase.steps.length}</span>
+                `;
+                phaseDiv.appendChild(phaseHeader);
+                
+                phase.steps.forEach(step => {
+                    const stepData = savedData[step.id] || {status: step.defaultStatus || 'not-started', note: ''};
+                    
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = `step ${stepData.status === 'completed' ? 'completed' : stepData.status === 'pending' ? 'pending' : stepData.status === 'in-progress' ? 'in-progress' : ''}`;
+                    stepDiv.id = `step-${step.id}`;
+                    
+                    stepDiv.innerHTML = `
+                        <div class="step-header">
+                            <div class="step-left">
+                                <div>
+                                    <span class="step-number">${step.id}</span>
+                                    <span class="step-title">${step.title}</span>
+                                </div>
+                                <div class="step-details">
+                                    <span class="owner">${step.owner}</span>
+                                    ${step.duration ? `<span class="duration">${step.duration}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="step-actions">
+                                <div class="status-selector">
+                                    <button class="status-btn ${stepData.status === 'completed' ? 'active-completed' : ''}" 
+                                            onclick="setStatus(${step.id}, 'completed')">✓ Done</button>
+                                    <button class="status-btn ${stepData.status === 'in-progress' ? 'active-progress' : ''}" 
+                                            onclick="setStatus(${step.id}, 'in-progress')">⏳ Progress</button>
+                                    <button class="status-btn ${stepData.status === 'pending' ? 'active-pending' : ''}" 
+                                            onclick="setStatus(${step.id}, 'pending')">⚠ Pending</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="note-section ${stepData.status === 'pending' || stepData.status === 'in-progress' ? 'show' : ''}" id="note-section-${step.id}">
+                            <textarea class="note-input" 
+                                      id="note-${step.id}" 
+                                      placeholder="Add reason/notes..."
+                                      onchange="saveNote(${step.id})">${stepData.note || ''}</textarea>
+                        </div>
+                        ${stepData.note ? `<div class="note-display"><div class="note-label">Note:</div>${stepData.note}</div>` : ''}
+                    `;
+                    
+                    phaseDiv.appendChild(stepDiv);
+                });
+                
+                container.appendChild(phaseDiv);
+            });
+            
+            updateStats();
+        }
+
+        // Set status for a step
+        function setStatus(stepId, status) {
+            const savedData = loadData();
+            const currentStatus = savedData[stepId]?.status;
+            
+            // If clicking the same status, remove it (toggle off)
+            if (currentStatus === status) {
+                savedData[stepId] = {status: 'not-started', note: savedData[stepId]?.note || ''};
+            } else {
+                savedData[stepId] = {status: status, note: savedData[stepId]?.note || ''};
+            }
+            
+            saveData(savedData);
+            
+            const stepDiv = document.getElementById(`step-${stepId}`);
+            stepDiv.className = 'step';
+            
+            if (savedData[stepId].status === 'completed') {
+                stepDiv.classList.add('completed');
+            } else if (savedData[stepId].status === 'pending') {
+                stepDiv.classList.add('pending');
+            } else if (savedData[stepId].status === 'in-progress') {
+                stepDiv.classList.add('in-progress');
+            }
+            
+            // Update buttons
+            const buttons = stepDiv.querySelectorAll('.status-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active-completed', 'active-pending', 'active-progress');
+            });
+            
+            if (savedData[stepId].status !== 'not-started') {
+                buttons.forEach(btn => {
+                    if ((savedData[stepId].status === 'completed' && btn.textContent.includes('Done')) ||
+                        (savedData[stepId].status === 'in-progress' && btn.textContent.includes('Progress')) ||
+                        (savedData[stepId].status === 'pending' && btn.textContent.includes('Pending'))) {
+                        btn.classList.add(`active-${savedData[stepId].status === 'completed' ? 'completed' : savedData[stepId].status === 'in-progress' ? 'progress' : 'pending'}`);
+                    }
+                });
+            }
+            
+            // Show/hide note section
+            const noteSection = document.getElementById(`note-section-${stepId}`);
+            if (savedData[stepId].status === 'pending' || savedData[stepId].status === 'in-progress') {
+                noteSection.classList.add('show');
+            } else {
+                noteSection.classList.remove('show');
+            }
+            
+            updateStats();
+        }
+
+        // Save note for a step
+        function saveNote(stepId) {
+            const savedData = loadData();
+            const note = document.getElementById(`note-${stepId}`).value;
+            
+            if (!savedData[stepId]) {
+                savedData[stepId] = {status: 'not-started', note: note};
+            } else {
+                savedData[stepId].note = note;
+            }
+            
+            saveData(savedData);
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const savedData = loadData();
+            let completed = 0, pending = 0, inProgress = 0;
+            
+            workflowData.forEach((phase, phaseIndex) => {
+                let phaseCompleted = 0;
+                phase.steps.forEach(step => {
+                    const status = savedData[step.id]?.status;
+                    if (status === 'completed') {
+                        completed++;
+                        phaseCompleted++;
+                    } else if (status === 'pending') {
+                        pending++;
+                    } else if (status === 'in-progress') {
+                        inProgress++;
+                    }
+                });
+                document.getElementById(`phase-progress-${phaseIndex}`).textContent = `${phaseCompleted}/${phase.steps.length}`;
+            });
+            
+            document.getElementById('completed-steps').textContent = completed;
+            document.getElementById('pending-steps').textContent = pending;
+            document.getElementById('progress-steps').textContent = inProgress;
+            document.getElementById('completion-rate').textContent = Math.round((completed / 50) * 100) + '%';
+        }
+
+        // Show detailed statistics
+        function showStats() {
+            const savedData = loadData();
+            const modal = document.getElementById('statsModal');
+            const content = document.getElementById('stats-content');
+            
+            let html = '<div style="margin-bottom: 20px;">';
+            
+            // Pending tasks with reasons
+            html += '<h3 style="color: #e74c3c; margin-bottom: 15px;">⚠️ Pending Tasks</h3>';
+            let hasPending = false;
+            workflowData.forEach(phase => {
+                phase.steps.forEach(step => {
+                    if (savedData[step.id]?.status === 'pending') {
+                        hasPending = true;
+                        html += `<div style="background: #fadbd8; padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                            <strong>Step ${step.id}:</strong> ${step.title}<br>
+                            <strong>Owner:</strong> ${step.owner}<br>
+                            ${savedData[step.id].note ? `<strong>Reason:</strong> ${savedData[step.id].note}` : '<em>No reason provided</em>'}
+                        </div>`;
+                    }
+                });
+            });
+            if (!hasPending) html += '<p style="color: #95a5a6;">No pending tasks</p>';
+            
+            // In Progress tasks
+            html += '<h3 style="color: #f39c12; margin: 20px 0 15px;">⏳ In Progress</h3>';
+            let hasProgress = false;
+            workflowData.forEach(phase => {
+                phase.steps.forEach(step => {
+                    if (savedData[step.id]?.status === 'in-progress') {
+                        hasProgress = true;
+                        html += `<div style="background: #fef5e7; padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #f39c12;">
+                            <strong>Step ${step.id}:</strong> ${step.title}<br>
+                            <strong>Owner:</strong> ${step.owner}<br>
+                            ${savedData[step.id].note ? `<strong>Notes:</strong> ${savedData[step.id].note}` : '<em>No notes</em>'}
+                        </div>`;
+                    }
+                });
+            });
+            if (!hasProgress) html += '<p style="color: #95a5a6;">No tasks in progress</p>';
+            
+            html += '</div>';
+            content.innerHTML = html;
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('statsModal').classList.remove('show');
+        }
+
+        // Export data
+        function exportData() {
+            const savedData = loadData();
+            const exportData = {
+                projectName: "Maspack Solar Project - Kehansri Solar Company",
+                exportDate: new Date().toISOString(),
+                data: savedData
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'maspack_project_progress.json';
+            link.click();
+        }
+
+        // Clear all data
+        function clearAll() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                localStorage.removeItem('maspackWorkflow');
+                location.reload();
+            }
+        }
+
+        // Initialize on load
+        window.onload = initWorkflow;
+    </script>
+</body>
+</html>
